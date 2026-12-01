@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph AR["语言模型：自回归"]
+        A1["文本 → token"] --> A2["逐 token 预测"] --> A3["输出文字序列"]
+    end
+    subgraph DF["图像/视频：扩散"]
+        B1["文本 → CLIP embedding"] --> B2["从噪声逐步去噪"] --> B3["输出像素/潜变量"]
+    end
+    C[共同点：都需要条件引导] -.-> A2
+    C -.-> B2
+
+    style A2 fill:#e6f1fb,stroke:#185fa5
+    style B2 fill:#e1f5ee,stroke:#0f6e56
+    style C fill:#faeeda,stroke:#ba7517

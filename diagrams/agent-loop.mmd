@@ -1,0 +1,11 @@
+flowchart TB
+    Q[用户问题] --> L[LLM + 工具清单<br/>决定调哪个工具]
+    L -->|不需要工具| A[最终答案]
+    L -->|需要工具| T[输出 tool_calls]
+    T --> E[执行 Python 函数]
+    E --> R[把结果作为 role=tool 消息喂回]
+    R --> L
+
+    style L fill:#e6f1fb,stroke:#185fa5
+    style E fill:#e1f5ee,stroke:#0f6e56
+    style A fill:#faeeda,stroke:#ba7517

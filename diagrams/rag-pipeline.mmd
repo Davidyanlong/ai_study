@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph 建库["建库阶段（离线）"]
+        D[知识库文档] --> T[切词 tokenize]
+        T --> I[建 TF-IDF 索引<br/>tf_list + idf]
+    end
+    subgraph 问答["问答阶段（在线）"]
+        Q[用户问题] --> QT[切词 + 向量化]
+        QT --> S[与文档算相似度]
+        I --> S
+        S --> R[取 top_k 相关片段]
+        R --> P[拼进提示词：<br/>资料 + 问题]
+        P --> M[LLM 生成]
+    end
+
+    style I fill:#e6f1fb,stroke:#185fa5
+    style R fill:#faeeda,stroke:#ba7517
+    style M fill:#e1f5ee,stroke:#0f6e56

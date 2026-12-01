@@ -1,0 +1,131 @@
+# 大语言模型学习之旅
+
+> 从「会用模型」到「懂原理」再到「能做应用」的完整记录。
+> 所有代码均可本地运行，配套讲义含流程图与逐行讲解。
+
+这是一个边学边记的仓库，记录从零开始学习大语言模型的全过程。路线是**理论 + 实践配对推进**：每个概念都配一个能亲手跑的实验，先看现象、再讲原理。
+
+---
+
+## 学习路线图
+
+```mermaid
+flowchart LR
+    A[阶段 1<br/>环境搭建] --> B[阶段 2<br/>核心原理]
+    B --> C[阶段 3<br/>API 编程]
+    C --> D[阶段 4<br/>提示工程]
+    D --> E[阶段 5<br/>RAG 检索增强]
+    E --> F[阶段 6<br/>语义检索]
+    F --> G[阶段 7<br/>Agent 工具调用]
+    G -.待继续.-> H[多 Agent / 微调 / 视觉生成]
+
+    style A fill:#e1f5ee,stroke:#0f6e56
+    style B fill:#e6f1fb,stroke:#185fa5
+    style E fill:#e6f1fb,stroke:#185fa5
+    style G fill:#faeeda,stroke:#ba7517
+    style H fill:#f1efe8,stroke:#888780,stroke-dasharray: 4 4
+```
+
+两条主线交织推进：
+
+```mermaid
+flowchart TB
+    subgraph 语言模型线["语言模型线（已完成）"]
+        L1[Ollama + qwen2.5:7b] --> L2[Token / 概率接龙 / 幻觉]
+        L2 --> L3[HTTP API 调用]
+        L3 --> L4[提示工程]
+        L4 --> L5[TF-IDF RAG]
+        L5 --> L6[向量语义检索]
+        L6 --> L7[Agent 工具调用]
+    end
+    subgraph 视觉生成线["视觉生成线（待启动）"]
+        V1[ComfyUI Desktop 已装] --> V2[待下载 SDXL 模型]
+        V2 --> V3[文生图 / 图生视频]
+    end
+```
+
+---
+
+## 进度状态
+
+| 阶段 | 主题 | 状态 | 配套代码 |
+|---|---|---|---|
+| 1 | 环境搭建（Ollama、模型下载） | ✅ 完成 | — |
+| 2 | LLM 核心原理（Token、概率、幻觉） | ✅ 完成 | — |
+| 3 | API 编程入门 | ✅ 完成 | [`ollama_practice.py`](code/ollama_practice.py) |
+| 4 | 提示工程 | ✅ 完成 | [`prompt_lab.py`](code/prompt_lab.py) |
+| 5 | RAG 检索增强（TF-IDF） | ✅ 完成 | [`rag_lab.py`](code/rag_lab.py) · [`idf_ablation.py`](code/idf_ablation.py) |
+| 6 | 语义检索（embedding） | ✅ 完成 | [`semantic_rag.py`](code/semantic_rag.py) |
+| 7 | Agent 工具调用 | ✅ 完成 | [`agent_lab.py`](code/agent_lab.py) |
+| 8 | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
+
+---
+
+## 目录结构
+
+```
+ai_study/
+├── README.md              # 本文件：总览与索引
+├── docs/                  # 各阶段讲义（含流程图、代码讲解）
+│   ├── 00-环境搭建.md
+│   ├── 01-LLM核心原理.md
+│   ├── 02-API编程入门.md
+│   ├── 03-提示工程.md
+│   ├── 04-RAG检索增强.md
+│   ├── 05-语义检索.md
+│   └── 06-Agent工具调用.md
+├── code/                  # 全部可运行的实验代码
+│   ├── ollama_practice.py
+│   ├── prompt_lab.py
+│   ├── rag_lab.py
+│   ├── idf_ablation.py
+│   ├── semantic_rag.py
+│   └── agent_lab.py
+└── diagrams/              # 独立流程图源码（Mermaid .mmd）
+    └── *.mmd
+```
+
+---
+
+## 硬件与环境
+
+- **显卡**：RTX 3070（8GB 显存）—— 7B 量化模型可完全放入显存
+- **系统**：Windows 11
+- **Python**：3.13
+- **本地模型**（存于 D 盘）：
+  - `qwen2.5:7b` —— 主力聊天模型，中文强，32K 上下文
+  - `deepseek-r1:7b` —— 推理模型，带原生思维链
+  - `nomic-embed-text` —— 嵌入模型，768 维向量
+- **视觉工具**：ComfyUI Desktop 已安装，生图模型待下载
+
+---
+
+## 快速开始
+
+```bash
+# 1. 确认 Ollama 服务在跑
+ollama list
+
+# 2. 进入任意实验代码目录
+cd code
+
+# 3. 运行练习（按阶段顺序）
+python ollama_practice.py
+python prompt_lab.py
+python rag_lab.py
+python idf_ablation.py
+python semantic_rag.py
+python agent_lab.py
+```
+
+> 所有代码仅用 Python 标准库 + Ollama HTTP API，无需安装第三方依赖（语义检索阶段需先 `ollama pull nomic-embed-text`）。
+
+---
+
+## 核心心法
+
+学完这一轮，最值得记住的三句话：
+
+1. **LLM 在做概率接龙**——它预测下一个 token，不查数据库。幻觉、问法敏感、JSON 输出，全都能在这套框架里解释。
+2. **RAG 不是让模型更聪明，而是给它看答案**——检索相关片段拼进提示词，让模型「看着资料答题」。
+3. **Agent = LLM（决策）+ 工具（执行）+ 循环（反馈）**——模型负责决定调什么函数，代码负责执行，结果喂回去让它继续判断。
