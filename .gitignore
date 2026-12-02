@@ -5,5 +5,5 @@ __pycache__/
 Thumbs.db
 .venv/
 venv/
-.env
-*.db
+# 教学仓库例外：.env（假 token）与 hr_demo.db（演示数据）故意纳入版本管理，
+# 方便读者开箱即跑。真实项目务必把这两类文件加入忽略名单。
