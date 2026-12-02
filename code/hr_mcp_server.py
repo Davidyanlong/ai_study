@@ -88,9 +88,11 @@ def authenticate(params):
     失败抛 AuthError，由 handle_request 转成 JSON-RPC error。
     """
     meta = params.get("_meta") or {}
-    token = meta.get("hr.ai/authToken")
+    # 优先用 _meta（我们自己的 Client）；Cursor 等 IDE 走 stdio 时不会塞私有字段，
+    # 所以回退到环境变量——由 Cursor 的 env / envFile 注入，凭证同样不进模型上下文。
+    token = meta.get("hr.ai/authToken") or os.environ.get("HR_MCP_TOKEN")
     if not token:
-        raise AuthError(-32001, "未认证：缺少 _meta['hr.ai/authToken']")
+        raise AuthError(-32001, "未认证：缺少 _meta['hr.ai/authToken'] 或环境变量 HR_MCP_TOKEN")
     info = TOKEN_USERS.get(token)
     if not info:
         raise AuthError(-32001, "认证失败：token 无效")
@@ -467,8 +469,9 @@ def handle_request(req):
         return {"jsonrpc": "2.0", "id": rid,
                 "error": {"code": exc.code, "message": exc.message}}
 
-    # discover 是公开的，方便客户端探测服务器能力
-    if method == "server/discover":
+    # discover / initialize 都是公开的握手阶段调用，此时还没有身份上下文。
+    # initialize 是 2025 版规范的握手方法，Cursor 等 IDE 仍会发——加上它才能被 IDE 识别。
+    if method in ("server/discover", "initialize"):
         return ok({
             "resultType": "complete",
             "protocolVersion": PROTOCOL_VERSION,
@@ -535,6 +538,10 @@ def main():
             resp = {"jsonrpc": "2.0", "id": None,
                     "error": {"code": -32700, "message": "Parse error"}}
         else:
+            # JSON-RPC 通知（如 notifications/initialized）没有 id，不需要回复。
+            # 如果照样回一行，客户端会把它当成下一条请求的响应，协议就错位了。
+            if not isinstance(req, dict) or "id" not in req:
+                continue
             resp = handle_request(req)
         sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
         sys.stdout.flush()

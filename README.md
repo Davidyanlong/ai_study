@@ -95,6 +95,7 @@ ai_study/
 │   ├── hr_agent.py
 │   ├── hr_mcp_http_server.py
 │   └── hr_mcp_http_client.py
+├── .cursor/mcp.json       # 接入 Cursor 等 IDE 的服务器清单
 └── diagrams/              # 独立流程图源码（Mermaid .mmd）
     └── *.mmd
 ```

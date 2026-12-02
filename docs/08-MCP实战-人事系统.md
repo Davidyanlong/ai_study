@@ -371,6 +371,85 @@ Accept 缺 SSE 406、Content-Type 错误 415。
 > 生产化提醒：这里绑的是 `127.0.0.1`，只给本机用。真要对外暴露必须加 TLS、
 > OAuth 2.1 和 Origin 白名单——服务端已实现 Origin 校验防 DNS 重绑定，这是最低限度的保护。
 
+## 附篇 2：接入 Cursor 这样的真实 IDE
+
+自己写的 Client 能跑不算数，能被 Cursor / Claude Desktop 这类 IDE 识别才算真正「开放」。
+
+### 配置文件放哪
+
+| 范围 | 路径 | 用途 |
+|---|---|---|
+| 项目级 | `<项目根>/.cursor/mcp.json` | 随仓库提交，全队共用同一套工具 |
+| 全局 | `~/.cursor/mcp.json`（Windows 是 `C:\Users\<用户名>\.cursor\mcp.json`） | 个人跨项目常用工具 |
+
+两个文件顶层都是 `mcpServers`，每个键就是 IDE 里显示的服务器名。
+
+### 我们仓库里的配置
+
+```json
+{
+  "mcpServers": {
+    "hr-stdio": {
+      "command": "python",
+      "args": ["${workspaceFolder}/code/hr_mcp_server.py"],
+      "envFile": "${workspaceFolder}/.env",
+      "env": { "PYTHONIOENCODING": "utf-8" }
+    },
+    "hr-http": {
+      "url": "http://127.0.0.1:1234/mcp",
+      "headers": { "Authorization": "Bearer hr-admin-7f3a9c2e" }
+    }
+  }
+}
+```
+
+- `hr-stdio`：Cursor 自己启动 Python 子进程，用 `envFile` 把 `.env` 里的 `HR_MCP_TOKEN` 注入进去
+- `hr-http`：Server 要先手动跑起来（`python hr_mcp_http_server.py`），Cursor 只发 HTTP 请求
+- 变量插值：`${workspaceFolder}`、`${userHome}`、`${env:NAME}` 都能用
+
+**密钥提醒**：教学仓库里直接写了假 token。真实项目要写 `Bearer ${env:HR_MCP_TOKEN}`，
+从 shell 环境变量读，配置文件本身可以安心提交。另外 `envFile` 只对 stdio 有效，
+HTTP 型服务器只能用 `${env:...}` 或 OAuth。
+
+### 为了让 IDE 认出来，服务端做了三处兼容改造
+
+这三处不是可选优化，是**不改就连不上**的硬要求：
+
+```python
+# ① token 回退：IDE 不会往 _meta 里塞我们的私有字段
+token = meta.get("hr.ai/authToken") or os.environ.get("HR_MCP_TOKEN")
+```
+
+```python
+# ② 兼容 initialize 握手：IDE 可能仍用 2025 版协议发 initialize
+if method in ("server/discover", "initialize"):
+    return ok({...})
+```
+
+```python
+# ③ 通知不回包：notifications/initialized 没有 id，回一行会让协议错位
+if not isinstance(req, dict) or "id" not in req:
+    continue
+```
+
+第 ② 条特别值得记住：我们教的是 2026-07-28 无握手规范，但**真实客户端可能还发旧版握手**。
+工程上要兼容两头，不能只认自己文档里的写法。
+
+### 验证是否接上
+
+1. 完全退出 Cursor 再启动（改配置必须重启，只开新聊天窗口不够）
+2. Settings → Customize → MCP Tools，看 `hr-stdio` 是否列出 5 个工具
+3. 在 Agent 里问「查一下员工 E001 的信息」，回答里应该真正调用了 `get_employee`
+
+**常见故障：**
+
+| 症状 | 原因 |
+|---|---|
+| 服务器列表里没有 | JSON 末尾多了逗号，或写成了 `servers` 而不是 `mcpServers` |
+| 连上但工具调用报未认证 | stdio 没注入 `HR_MCP_TOKEN`，检查 `envFile` 路径 |
+| 一直转圈无响应 | 服务端对通知回了多余一行，协议错位（已修复） |
+| HTTP 那条 401 | 没先启动 `hr_mcp_http_server.py`，或 token 不匹配 |
+
 ## 下一步
 
 - **阶段 9 · Skill 技能包**：把「怎么安全操作人事系统」这类领域知识打包成 SKILL.md
