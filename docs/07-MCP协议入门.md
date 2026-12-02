@@ -209,6 +209,67 @@ result = client.call_tool(name, args)
 | 公司核心工作时间？ | 调 search_knowledge 一次 |
 | 北京和上海哪个更热？相差多少？ | **并行调 get_weather 两次**，再算差值 |
 
+## 协议方法速查：固定的是协议，自由的是业务
+
+MCP 服务确实有固定的方法名——但**固定的只是协议层，业务层完全由你定义**。这个分工正是「不同客户端能互通」的根本原因。
+
+### 协议层：规范写死的方法名
+
+按 2026-07-28 最新版：
+
+| 方法 | 作用 | 我们的 Server |
+|---|---|---|
+| `server/discover` | 声明能力，**服务端必须实现**、客户端可选调用 | ✅ |
+| `tools/list` | 列出工具 | ✅ |
+| `tools/call` | 调用工具 | ✅ |
+| `resources/list` / `resources/read` | 列出、读取资源 | ❌ 未实现 |
+| `prompts/list` / `prompts/get` | 列出、获取提示词模板 | ❌ 未实现 |
+| `subscriptions/listen` | 长连接通知流（新版新增） | ❌ 未实现 |
+| `notifications/subscriptions/acknowledged` | `listen` 流的首条确认（新增） | ❌ 未实现 |
+
+注意消息类型分三种：**请求**（有 id，必须回复）、**结果**（`resultType: "complete"` 或 `"input_required"`）、**通知**（无 id，不回复）。前面踩过的「通知不回包」坑就属于第三类——多回一行会让协议错位。
+
+> 一个更正：规范说 `server/discover` 是**服务端必须实现**、客户端可以选调。我们前面把它当成「可选的探测方法」，方向说反了；好在代码里实现了，不影响使用。
+
+### 2026-07-28 移除的方法（别学旧写法）
+
+| 已移除 | 替代方案 |
+|---|---|
+| `initialize` / `notifications/initialized` | `server/discover`，或干脆不发现直接用 |
+| `ping` | 无替代 |
+| `logging/setLevel` | stderr / OpenTelemetry |
+| `resources/subscribe` / `unsubscribe` | `subscriptions/listen` |
+| `Mcp-Session-Id` 头 | 无状态，每个请求自带 `_meta` |
+
+这里有个有意思的工程矛盾：我们后来**故意把 `initialize` 又加回去**了——规范删了它，但 Cursor 这类 IDE 可能仍在发旧握手。真实工程里经常要两头兼容，不能只照着规范文本写。
+
+### 扩展方法（不在核心规范里）
+
+- `tasks/get` / `tasks/update` / `tasks/cancel` —— Tasks 扩展，处理长任务
+- `skills/list` / `skills/get` —— Skills 扩展，2026-09-11 定稿，**阶段 9 会见到**
+
+### 业务层：完全由你定义
+
+`tools/list` 返回的数组里，`name`、`description`、`inputSchema` 全是 Server 作者自己定的。**客户端不预设任何工具名**——它完全看清单。这就是「换一个 Server 不用改客户端」的原因。
+
+### 顺带固定的还有这些
+
+- JSON-RPC 外壳：`{"jsonrpc":"2.0","id":1,"method":"...","params":{...}}`
+- HTTP 头：`MCP-Protocol-Version`、`Mcp-Method`、`Mcp-Name`、`Accept`，且**头与 body 必须一致**，否则 400（附篇里实测过）
+- 新版 `tools/list` 结果应带 `ttlMs` 和 `cacheScope` 缓存提示，教学版做了简化
+
+### 对照我们的代码
+
+`hr_mcp_server.py` 的 `handle_request()` 就是这些方法分派：
+
+```python
+if method in ("server/discover", "initialize"):  # 发现（含旧版兼容）
+if method == "tools/list":                        # 列清单
+if method == "tools/call":                        # 调工具
+```
+
+想加 `prompts/list` 支持？加一个 `if` 分支，再在 `capabilities` 里声明 `"prompts": {}`，**骨架完全不用动**——这就是协议固定带来的好处。
+
 ## 下一步
 
 **阶段 9 · Skill 技能包**：MCP 解决「能力从哪来」，Skill 解决「知识怎么装」。学会把领域经验打包成 SKILL.md，用渐进式披露让模型按需加载。

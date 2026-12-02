@@ -450,6 +450,83 @@ if not isinstance(req, dict) or "id" not in req:
 | 一直转圈无响应 | 服务端对通知回了多余一行，协议错位（已修复） |
 | HTTP 那条 401 | 没先启动 `hr_mcp_http_server.py`，或 token 不匹配 |
 
+## 附篇 3：Cursor 是怎么知道 MCP 有哪些能力的？
+
+核心一句话：**Server 主动「报菜名」，Cursor 按协议问出来**——没有硬编码，也没有猜测。
+
+下面是抓自我们这个 Server 的真实报文，把三步过程完整暴露出来。
+
+### 第一步：`initialize` —— 声明「我有哪类能力」
+
+Cursor 一连上就发 `initialize`，Server 回：
+
+```json
+"capabilities": {
+  "tools": { "listChanged": false }
+}
+```
+
+这只是**能力类别的声明**——相当于说「我这边有 tools 这一类能力」，还不告诉 Cursor 具体有什么工具。`listChanged: false` 表示工具清单不会变，Cursor 不用订阅更新通知。
+
+> 按 2026-07-28 规范，正式方法是 `server/discover`；但 IDE 可能仍发旧版 `initialize`，所以两种我们都认。
+
+### 第二步：`tools/list` —— 拿到具体清单
+
+这才是「知道有哪些能力」的关键一步。Server 返回 5 个工具：`get_employee`、`search_employees`、`get_work_hours`、`submit_work_hours`、`update_work_hours`。每个工具长这样（真实报文）：
+
+```json
+{
+  "name": "get_employee",
+  "description": "按工号查询员工详细信息（姓名、部门、职位、脱敏手机号、状态）。用户问某个人的情况时用。",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "employee_id": {
+        "type": "string",
+        "description": "工号，如 E001"
+      }
+    },
+    "required": ["employee_id"]
+  }
+}
+```
+
+三个字段各有分工：
+
+| 字段 | 谁用 | 作用 |
+|---|---|---|
+| `name` | 模型 | 决定调哪个函数 |
+| `description` | **模型** | 判断「什么时候该用它」——它本质是提示词 |
+| `inputSchema` | 模型 + 客户端 | JSON Schema，告诉模型参数怎么填、哪些必填 |
+
+这也解释了第二步反复强调的那句话：**工具的 `description` 就是提示词**。Cursor 把它原样塞给模型，模型靠这段描述做路由判断。写得含糊，模型就选错工具——跟改系统提示词是一个道理。
+
+### 第三步：格式转换 —— 变成模型能用的工具
+
+Cursor 内部把 `inputSchema` 转成自家模型支持的 function calling 格式。这一步我们手写过一模一样的：
+
+```python
+def mcp_tools_to_ollama(tools):
+    return [{"type": "function",
+             "function": {"name": t["name"],
+                          "description": t["description"],
+                          "parameters": t["inputSchema"]}}
+            for t in tools]
+```
+
+差别只是字段名：MCP 叫 `inputSchema`，Ollama 叫 `parameters`。**Cursor 内部做的就是这件事，只是封装好了你看不见**。之后模型决定调用，Cursor 发 `tools/call`。
+
+### 为什么这个设计重要
+
+因为能力是**运行时发现**的：你在 Server 里加一个工具，重启一下，Cursor 那边自动就多出一个工具，不用改 Cursor 一行代码。这正是 MCP 说的 M×N → M+N。
+
+两个延伸：
+
+- `listChanged: true` 时，Server 可以在清单变化时发 `notifications/tools/list_changed`，Cursor 收到就重新拉一次，连重启都不用
+- 另外两类原语走 `resources/list` 和 `prompts/list`，发现机制完全一样，只是返回的东西不同
+
+回看我们写的代码：`collect_tools()` 其实就是手动版的 Cursor 发现过程——`discover()` 拿能力、`list_tools()` 拿清单、`mcp_tools_to_ollama()` 做转换。现在你知道 Cursor 在背后干什么了。
+
 ## 下一步
 
 - **阶段 9 · Skill 技能包**：把「怎么安全操作人事系统」这类领域知识打包成 SKILL.md
