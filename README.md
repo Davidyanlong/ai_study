@@ -17,12 +17,13 @@ flowchart LR
     D --> E[阶段 5<br/>RAG 检索增强]
     E --> F[阶段 6<br/>语义检索]
     F --> G[阶段 7<br/>Agent 工具调用]
-    G -.待继续.-> H[多 Agent / 微调 / 视觉生成]
+    G --> M[阶段 8<br/>MCP 协议]
+    M -.待继续.-> H[阶段 9 Skill / 视觉生成]
 
     style A fill:#e1f5ee,stroke:#0f6e56
     style B fill:#e6f1fb,stroke:#185fa5
     style E fill:#e6f1fb,stroke:#185fa5
-    style G fill:#faeeda,stroke:#ba7517
+    style M fill:#faeeda,stroke:#ba7517
     style H fill:#f1efe8,stroke:#888780,stroke-dasharray: 4 4
 ```
 
@@ -37,6 +38,7 @@ flowchart TB
         L4 --> L5[TF-IDF RAG]
         L5 --> L6[向量语义检索]
         L6 --> L7[Agent 工具调用]
+        L7 --> L8[MCP 标准协议]
     end
     subgraph 视觉生成线["视觉生成线（待启动）"]
         V1[ComfyUI Desktop 已装] --> V2[待下载 SDXL 模型]
@@ -57,7 +59,11 @@ flowchart TB
 | 5 | RAG 检索增强（TF-IDF） | ✅ 完成 | [`rag_lab.py`](code/rag_lab.py) · [`idf_ablation.py`](code/idf_ablation.py) |
 | 6 | 语义检索（embedding） | ✅ 完成 | [`semantic_rag.py`](code/semantic_rag.py) |
 | 7 | Agent 工具调用 | ✅ 完成 | [`agent_lab.py`](code/agent_lab.py) |
-| 8 | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
+| 8 | MCP 协议入门（手写 Client/Server） | ✅ 完成 | [`mcp_server_minimal.py`](code/mcp_server_minimal.py) · [`mcp_client_ollama.py`](code/mcp_client_ollama.py) |
+| 8+ | MCP 实战：人事系统（含 .env token 认证、角色授权、审计留痕） | ✅ 完成 | [`hr_mcp_server.py`](code/hr_mcp_server.py) · [`hr_agent.py`](code/hr_agent.py) · [`.env.example`](.env.example) |
+| 8++ | MCP 网络版：Streamable HTTP（独立服务、Bearer 鉴权） | ✅ 完成 | [`hr_mcp_http_server.py`](code/hr_mcp_http_server.py) · [`hr_mcp_http_client.py`](code/hr_mcp_http_client.py) |
+| 9 | Skill 技能包 | ⏳ 待启动 | — |
+| 10 | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
 
 ---
 
@@ -73,14 +79,22 @@ ai_study/
 │   ├── 03-提示工程.md
 │   ├── 04-RAG检索增强.md
 │   ├── 05-语义检索.md
-│   └── 06-Agent工具调用.md
+│   ├── 06-Agent工具调用.md
+│   ├── 07-MCP协议入门.md
+│   └── 08-MCP实战-人事系统.md
 ├── code/                  # 全部可运行的实验代码
 │   ├── ollama_practice.py
 │   ├── prompt_lab.py
 │   ├── rag_lab.py
 │   ├── idf_ablation.py
 │   ├── semantic_rag.py
-│   └── agent_lab.py
+│   ├── agent_lab.py
+│   ├── mcp_server_minimal.py
+│   ├── mcp_client_ollama.py
+│   ├── hr_mcp_server.py
+│   ├── hr_agent.py
+│   ├── hr_mcp_http_server.py
+│   └── hr_mcp_http_client.py
 └── diagrams/              # 独立流程图源码（Mermaid .mmd）
     └── *.mmd
 ```
@@ -129,3 +143,4 @@ python agent_lab.py
 1. **LLM 在做概率接龙**——它预测下一个 token，不查数据库。幻觉、问法敏感、JSON 输出，全都能在这套框架里解释。
 2. **RAG 不是让模型更聪明，而是给它看答案**——检索相关片段拼进提示词，让模型「看着资料答题」。
 3. **Agent = LLM（决策）+ 工具（执行）+ 循环（反馈）**——模型负责决定调什么函数，代码负责执行，结果喂回去让它继续判断。
+4. **MCP = 工具的 USB-C 接口**——把写死在自己代码里的工具，变成运行时可发现、来自任意厂商的标准服务。一行的差别（直接调函数 → 发协议消息），隔开的是「私有脚本」和「开放生态」。
