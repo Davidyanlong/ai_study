@@ -188,6 +188,38 @@ return data["prompt_eval_count"]
 
 然后拒绝提交，给出修改建议。这演示了第三层的价值：**细节规则只在需要时进上下文，平时不占地方**。
 
+## 踩坑记录：从 `code/` 目录运行报「技能目录不存在」
+
+把 `skill_lab.py` 复制到 `ai_study/code/` 后，在该目录执行会报：
+
+```
+FileNotFoundError: 技能目录不存在：...\ai_study\code\skills
+```
+
+原因：脚本里写死了 `SKILLS_DIR = Path(__file__).resolve().parent / "skills"`。脚本原本放在仓库根目录，所以能找到同级的 `skills/`；挪进 `code/` 后，`BASE_DIR` 变成 `ai_study/code`，而 `skills/` 其实在**上一级**。
+
+修法是让路径自己"向上找"，兼容两种布局：
+
+```python
+BASE_DIR = Path(__file__).resolve().parent
+
+def _find_skills_dir():
+    candidates = [
+        BASE_DIR / "skills",           # 脚本和 skills 同级
+        BASE_DIR.parent / "skills",    # 脚本在 code/ 里（归档版布局）
+        Path.cwd() / "skills",         # 从其他目录运行时兜底
+        Path.cwd().parent / "skills",
+    ]
+    for path in candidates:
+        if path.is_dir():
+            return path
+    return candidates[0]
+
+SKILLS_DIR = _find_skills_dir()
+```
+
+**通用道理**：代码里出现的相对路径，一定要想清楚「相对谁」——`Path(__file__)` 是相对脚本文件，`Path.cwd()` 是相对启动目录，两者经常不是一回事。写实验脚本时用 `__file__` 更稳，再加候选路径兜底，换目录运行就不会崩。
+
 ## 自己写 Skill 的检查清单
 
 1. `name` 只用小写字母/数字/连字符，且和目录名一致

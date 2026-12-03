@@ -24,7 +24,21 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 BASE_DIR = Path(__file__).resolve().parent
-SKILLS_DIR = BASE_DIR / "skills"
+
+def _find_skills_dir():
+    """从脚本位置和当前目录依次找 skills，兼容「根目录」和「code/」两种布局。"""
+    candidates = [
+        BASE_DIR / "skills",
+        BASE_DIR.parent / "skills",
+        Path.cwd() / "skills",
+        Path.cwd().parent / "skills",
+    ]
+    for path in candidates:
+        if path.is_dir():
+            return path
+    return candidates[0]  # 找不到时沿用首个候选，报错信息保持一致
+
+SKILLS_DIR = _find_skills_dir()
 OLLAMA_URL = "http://127.0.0.1:11434"
 MODEL = "qwen2.5:7b"
 
