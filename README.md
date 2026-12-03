@@ -18,12 +18,14 @@ flowchart LR
     E --> F[阶段 6<br/>语义检索]
     F --> G[阶段 7<br/>Agent 工具调用]
     G --> M[阶段 8<br/>MCP 协议]
-    M -.待继续.-> H[阶段 9 Skill / 视觉生成]
+    M --> S[阶段 9<br/>Skill 技能包]
+    S -.待继续.-> H[阶段 10 视觉生成]
 
     style A fill:#e1f5ee,stroke:#0f6e56
     style B fill:#e6f1fb,stroke:#185fa5
     style E fill:#e6f1fb,stroke:#185fa5
     style M fill:#faeeda,stroke:#ba7517
+    style S fill:#faeeda,stroke:#ba7517
     style H fill:#f1efe8,stroke:#888780,stroke-dasharray: 4 4
 ```
 
@@ -62,7 +64,7 @@ flowchart TB
 | 8 | MCP 协议入门（手写 Client/Server） | ✅ 完成 | [`mcp_server_minimal.py`](code/mcp_server_minimal.py) · [`mcp_client_ollama.py`](code/mcp_client_ollama.py) |
 | 8+ | MCP 实战：人事系统（含 .env token 认证、角色授权、审计留痕） | ✅ 完成 | [`hr_mcp_server.py`](code/hr_mcp_server.py) · [`hr_agent.py`](code/hr_agent.py) · [`.env.example`](.env.example) |
 | 8++ | MCP 网络版：Streamable HTTP（独立服务、Bearer 鉴权） | ✅ 完成 | [`hr_mcp_http_server.py`](code/hr_mcp_http_server.py) · [`hr_mcp_http_client.py`](code/hr_mcp_http_client.py) |
-| 9 | Skill 技能包 | ⏳ 待启动 | — |
+| 9 | Skill 技能包（SKILL.md + 三层渐进式披露） | ✅ 完成 | [`skill_lab.py`](code/skill_lab.py) · [`skills/`](skills/) |
 | 10 | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
 
 ---
@@ -81,7 +83,8 @@ ai_study/
 │   ├── 05-语义检索.md
 │   ├── 06-Agent工具调用.md
 │   ├── 07-MCP协议入门.md
-│   └── 08-MCP实战-人事系统.md
+│   ├── 08-MCP实战-人事系统.md
+│   └── 09-Skill技能包.md
 ├── code/                  # 全部可运行的实验代码
 │   ├── ollama_practice.py
 │   ├── prompt_lab.py
@@ -94,7 +97,11 @@ ai_study/
 │   ├── hr_mcp_server.py
 │   ├── hr_agent.py
 │   ├── hr_mcp_http_server.py
-│   └── hr_mcp_http_client.py
+│   ├── hr_mcp_http_client.py
+│   └── skill_lab.py
+├── skills/                # Skill 技能包示例（SKILL.md 标准）
+│   ├── hr-data-entry/     # 含 references/ 按需资源
+│   └── meeting-notes/
 ├── .cursor/mcp.json       # 接入 Cursor 等 IDE 的服务器清单
 └── diagrams/              # 独立流程图源码（Mermaid .mmd）
     └── *.mmd

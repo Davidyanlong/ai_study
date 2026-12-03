@@ -245,8 +245,10 @@ MCP 服务确实有固定的方法名——但**固定的只是协议层，业�
 
 ### 扩展方法（不在核心规范里）
 
+- `elicitation/create` —— 服务端向客户端**请求额外输入**（MRTR 多轮往返里真正的方法名，2026-07-28 规范里就有）
 - `tasks/get` / `tasks/update` / `tasks/cancel` —— Tasks 扩展，处理长任务
-- `skills/list` / `skills/get` —— Skills 扩展，2026-09-11 定稿，**阶段 9 会见到**
+
+> **勘误**：早前版本这里写过「`skills/list` / `skills/get` 是 Skills 扩展，2026-09-11 定稿」。查官方规范确认**不存在这两个方法**——MCP 里没有 skills 原语。Skill 是独立的 SKILL.md 标准（agentskills.io），由客户端自己发现和加载，**不走 MCP 协议**。阶段 9 会讲清楚两者的分工。
 
 ### 业务层：完全由你定义
 
