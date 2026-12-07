@@ -67,7 +67,8 @@ flowchart TB
 | 8+ | MCP 实战：人事系统（含 .env token 认证、角色授权、审计留痕） | ✅ 完成 | [`hr_mcp_server.py`](code/hr_mcp_server.py) · [`hr_agent.py`](code/hr_agent.py) · [`.env.example`](.env.example) |
 | 8++ | MCP 网络版：Streamable HTTP（独立服务、Bearer 鉴权） | ✅ 完成 | [`hr_mcp_http_server.py`](code/hr_mcp_http_server.py) · [`hr_mcp_http_client.py`](code/hr_mcp_http_client.py) |
 | 9 | Skill 技能包（SKILL.md + 三层渐进式披露） | ✅ 完成 | [`skill_lab.py`](code/skill_lab.py) · [`skills/`](skills/) |
-| 10 | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
+| 10 | 最小可用 Harness（Skill + MCP 合体、终止判断、轨迹日志） | ✅ 完成 | [`harness_lab.py`](code/harness_lab.py) |
+| 11 | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
 
 ---
 
@@ -87,7 +88,8 @@ ai_study/
 │   ├── 06-Agent工具调用.md
 │   ├── 07-MCP协议入门.md
 │   ├── 08-MCP实战-人事系统.md
-│   └── 09-Skill技能包.md
+│   ├── 09-Skill技能包.md
+│   └── 10-Harness最小可用.md
 ├── code/                  # 全部可运行的实验代码
 │   ├── ollama_practice.py
 │   ├── prompt_lab.py
@@ -101,7 +103,8 @@ ai_study/
 │   ├── hr_agent.py
 │   ├── hr_mcp_http_server.py
 │   ├── hr_mcp_http_client.py
-│   └── skill_lab.py
+│   ├── skill_lab.py
+│   └── harness_lab.py
 ├── skills/                # Skill 技能包示例（SKILL.md 标准）
 │   ├── hr-data-entry/     # 含 references/ 按需资源
 │   └── meeting-notes/
