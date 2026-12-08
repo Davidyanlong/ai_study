@@ -132,7 +132,8 @@ ai_study/
 - **本地模型**（存于 D 盘）：
   - `qwen2.5:7b` —— 主力聊天模型，中文强，32K 上下文
   - `deepseek-r1:7b` —— 推理模型，带原生思维链
-  - `nomic-embed-text` —— 嵌入模型，768 维向量
+  - `nomic-embed-text` —— 嵌入模型，768 维，中文短句区分度弱（教学反面案例）
+  - `bge-m3` —— 中文/多语言嵌入模型，1024 维，中文知识库推荐（实测 4/4 命中）
 - **视觉工具**：ComfyUI Desktop 已安装，生图模型待下载
 
 ---
@@ -156,12 +157,12 @@ python agent_lab.py
 python kb_lab.py              # 阶段 11：知识库工程（需 qwen2.5 + embedding 模型）
 python embed_benchmark.py     # 中文 embedding 模型横向对比
 
-# 中文知识库建议换 bge-m3（维度 1024，需全量重建索引）
+# 中文知识库换 bge-m3（维度 1024，需全量重建索引）
 ollama pull bge-m3
 KB_EMBED_MODEL=bge-m3 python kb_lab.py
 ```
 
-> 所有代码仅用 Python 标准库 + Ollama HTTP API，无需安装第三方依赖（语义检索阶段需先 `ollama pull nomic-embed-text`）。
+> 所有代码仅用 Python 标准库 + Ollama HTTP API，无需第三方依赖。语义检索默认用 `nomic-embed-text`（先 `ollama pull nomic-embed-text`）；中文场景实测 `bge-m3` 同义词命中 4/4、nomic 仅 2/4，对比见 [`docs/11-知识库工程.md`](docs/11-知识库工程.md) §4.2。
 
 ---
 

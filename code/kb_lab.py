@@ -269,7 +269,7 @@ def demo_chunking():
 
 
 def demo_hybrid():
-    section("练习 2 · 混合检索：两路召回 + RRF 融合，以及一个诚实的失败")
+    section("练习 2 · 混合检索：两路召回 + RRF 融合，以及一次模型能力体检")
     kb = KnowledgeBase([LONG_DOC] + SHORT_DOCS).build()
     print(f"知识库共 {len(kb.chunks)} 块")
 
@@ -289,18 +289,33 @@ def demo_hybrid():
     print("\n  要点：RRF 只看「名次」不看分数尺度，两路结果直接相加，")
     print("        某路整体分数偏高也不会压过另一路——这是它比加权分数稳健的原因。")
 
-    # 诚实的失败：nomic-embed-text 对中文同义词的区分度极低
+    # 案例 C：同义词检索体检。结论由实测分数动态判定，绝不写死某个模型的结论
     qc = "员工休假有多少天"
     scores = kb.vector_scores(qc)
-    print(f"\n【案例 C · 诚实的失败】{qc}（文档里写的是『年假』，没有『休假』二字）")
     ranked = sorted(scores.items(), key=lambda x: -x[1])
+    order = [cid for cid, _ in ranked]
+    rank = order.index("D2#c0") + 1
+    width = ranked[0][1] - ranked[-1][1]
+
+    print(f"\n【案例 C · 模型能力体检】{qc}（文档里写的是『年假』，没有『休假』二字）")
     print("  向量全排序:", "  ".join(f"{cid}={s:.3f}" for cid, s in ranked))
-    print(f"  最高分 {ranked[0][0]} 相似度 {ranked[0][1]:.3f}，但正确答案是 D2#c0（{scores['D2#c0']:.3f}）")
-    print("  结论：nomic-embed-text 主要为英文训练，中文短句的所有块分数挤在 0.60~0.68，")
-    print("        同义词检索基本失效。建议换 bge-m3（本地、中文强、ollama pull 即可），")
-    print("        云端方案才考虑 text-embedding-v3（那是付费 API，不能下载）。")
-    print("        换不起模型时让 TF-IDF 那一路兜底——这就是混合检索的现实意义。")
-    print("        切换：ollama pull bge-m3 && KB_EMBED_MODEL=bge-m3 python kb_lab.py")
+    print(f"  正确答案 D2#c0 排第 {rank} 名（{scores['D2#c0']:.3f}），分数区间宽度 {width:.3f}")
+
+    if rank == 1:
+        print(f"  判定：通过。{EMBED_MODEL} 把正确答案顶到第 1 名，中文同义词检索成立。")
+    else:
+        print(f"  判定：未通过。{EMBED_MODEL} 把正确答案压到第 {rank} 名，中文同义词检索失效。")
+        print("        常见原因：模型主要用英文语料训练，中文短句被映射得都差不多。")
+    if width < 0.15:
+        print(f"  注意：分数区间仅 {width:.3f}，区分度偏窄，top1 命中可能带运气成分。")
+    else:
+        print(f"  区分度：区间 {width:.3f}，各块拉得开，top1 可信。")
+
+    print(f"\n  当前模型：{EMBED_MODEL}。用两个模型各跑一次，就能看出差别：")
+    print("    python kb_lab.py                              # 默认 nomic-embed-text")
+    print("    KB_EMBED_MODEL=bge-m3 python kb_lab.py        # 中文模型")
+    print("  系统横向评测见 embed_benchmark.py（自动跳过未安装的模型）。")
+    print("  混合检索的现实意义：语义这路靠不住时，TF-IDF 那一路还能兜底。")
 
 
 def demo_rerank():
