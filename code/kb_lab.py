@@ -11,7 +11,7 @@
   ⑤ 接入 Harness  做成一个可插拔的记忆层，供 Agent 调用
 
 运行：python kb_lab.py
-前提：Ollama 在跑（qwen2.5:7b 用于问答与精排，nomic-embed-text 用于向量化）
+前提：Ollama 在跑（qwen2.5:7b 用于问答与精排，bge-m3 用于向量化）
 复用：rag_lab（TF-IDF 那套）、semantic_rag 的思路（这里重写成批量版函数）
 """
 
@@ -36,10 +36,11 @@ OLLAMA_URL = "http://localhost:11434"
 CHAT_URL = OLLAMA_URL + "/api/chat"
 EMBED_URL = OLLAMA_URL + "/api/embed"
 CHAT_MODEL = "qwen2.5:7b"
-# 中文知识库建议用 bge-m3（1.2GB / 1024 维 / 自带稠密+稀疏两路检索）。
+# 默认 bge-m3（1.2GB / 1024 维 / 中文强 / 自带稠密+稀疏两路检索）。
 # 换模型必须全量重建索引，不能只换查询侧——维度不同，向量不能混用。
-# 用法：ollama pull bge-m3 && KB_EMBED_MODEL=bge-m3 python kb_lab.py
-EMBED_MODEL = os.environ.get("KB_EMBED_MODEL", "nomic-embed-text")
+# 复现讲义 §4 的历史反面案例：
+#   KB_EMBED_MODEL=nomic-embed-text python kb_lab.py
+EMBED_MODEL = os.environ.get("KB_EMBED_MODEL", "bge-m3")
 
 
 # ============================================================
@@ -312,8 +313,8 @@ def demo_hybrid():
         print(f"  区分度：区间 {width:.3f}，各块拉得开，top1 可信。")
 
     print(f"\n  当前模型：{EMBED_MODEL}。用两个模型各跑一次，就能看出差别：")
-    print("    python kb_lab.py                              # 默认 nomic-embed-text")
-    print("    KB_EMBED_MODEL=bge-m3 python kb_lab.py        # 中文模型")
+    print("    python kb_lab.py                                    # 默认 bge-m3")
+    print("    KB_EMBED_MODEL=nomic-embed-text python kb_lab.py     # 复现历史反面案例")
     print("  系统横向评测见 embed_benchmark.py（自动跳过未安装的模型）。")
     print("  混合检索的现实意义：语义这路靠不住时，TF-IDF 那一路还能兜底。")
 

@@ -1,15 +1,16 @@
 """
 中文 embedding 模型选型实测：别听推荐，看数据
 ============================================================
-阶段 11 发现 nomic-embed-text 对中文短句区分度极差（"休假→年假"失效）。
-这个脚本用同一批中文同义词问题，横向对比多个 embedding 模型：
+阶段 11 发现 nomic-embed-text 对中文短句区分度极差（"休假→年假"失效），
+课程默认向量模型因此从 nomic-embed-text 换成了 bge-m3。
+这个脚本保留 nomic 作历史对照，用同一批中文同义词问题横向对比多个模型：
 
   ① 正确答案的排名（top1 命中率）
   ② 分数区间宽度 = max - min（区分度，太窄说明模型"看啥都差不多"）
 
 用法：
   python embed_benchmark.py                      # 对比本地已有的模型
-  ollama pull bge-m3                            # 装一个中文模型后重跑
+  ollama pull qwen3-embedding:0.6b               # 想加第三个模型时
 
 只依赖 Python 标准库 + Ollama HTTP API。
 """
@@ -28,7 +29,9 @@ if hasattr(sys.stdout, "reconfigure"):
 import kb_lab
 
 OLLAMA_URL = "http://localhost:11434"
-MODELS = ["nomic-embed-text", "bge-m3", "qwen3-embedding:0.6b"]
+# 课程默认模型排第一，nomic-embed-text 保留作历史对照
+DEFAULT_MODEL = "bge-m3"
+MODELS = ["bge-m3", "nomic-embed-text", "qwen3-embedding:0.6b"]
 
 # (问题, 正确答案所在的文档 id)
 # 故意用文档里没出现的同义词，逼模型做语义匹配而不是字面匹配
@@ -125,7 +128,8 @@ def main():
         if model not in available:
             print(f"[跳过] {model} 未安装 → ollama pull {model}")
             continue
-        print(f"[测试中] {model} ...", flush=True)
+        tag = " [课程默认]" if model == DEFAULT_MODEL else ""
+        print(f"[测试中] {model}{tag} ...", flush=True)
         try:
             hits, spread, dim, details = evaluate(model)
         except Exception as e:
@@ -143,7 +147,8 @@ def main():
     if len(results) >= 2:
         print("结论：")
         for model, hits, spread, dim, _ in results:
-            print(f"  {model:<28} 命中 {hits}/{len(CASES)}  区分度 {spread:.4f}")
+            tag = " ← 课程默认" if model == DEFAULT_MODEL else ""
+            print(f"  {model:<28} 命中 {hits}/{len(CASES)}  区分度 {spread:.4f}{tag}")
         print("\n  区分度窄（如 0.0x）意味着模型把不同文档都映射得差不多，")
         print("  此时 top1 命中带有运气成分，不能说明模型真的懂中文。")
     else:

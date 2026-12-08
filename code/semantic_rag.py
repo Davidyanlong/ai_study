@@ -5,18 +5,22 @@
   - TF-IDF：靠共同字，字面不同就抓瞎
   - 语义向量：把文本变成数字向量，意思相近就靠近
 
-前置：先执行 ollama pull nomic-embed-text
+前置：先执行 ollama pull bge-m3
+说明：2026-12-08 起课程默认向量模型改为 bge-m3（中文同义词能力更强）。
+      想复现早期 nomic-embed-text 的失败案例：
+        KB_EMBED_MODEL=nomic-embed-text python semantic_rag.py
 
 用法：python semantic_rag.py
 """
 import json
 import math
+import os
 import urllib.request
 from collections import Counter
 
 import rag_lab
 
-EMBED_MODEL = "nomic-embed-text"
+EMBED_MODEL = os.environ.get("KB_EMBED_MODEL", "bge-m3")
 OLLAMA_URL = "http://localhost:11434"
 
 # 知识库：沿用 rag_lab 的虚构公司制度
