@@ -17,6 +17,7 @@
 
 import json
 import math
+import os
 import re
 import sys
 import urllib.request
@@ -35,7 +36,10 @@ OLLAMA_URL = "http://localhost:11434"
 CHAT_URL = OLLAMA_URL + "/api/chat"
 EMBED_URL = OLLAMA_URL + "/api/embed"
 CHAT_MODEL = "qwen2.5:7b"
-EMBED_MODEL = "nomic-embed-text"
+# 中文知识库建议用 bge-m3（1.2GB / 1024 维 / 自带稠密+稀疏两路检索）。
+# 换模型必须全量重建索引，不能只换查询侧——维度不同，向量不能混用。
+# 用法：ollama pull bge-m3 && KB_EMBED_MODEL=bge-m3 python kb_lab.py
+EMBED_MODEL = os.environ.get("KB_EMBED_MODEL", "nomic-embed-text")
 
 
 # ============================================================
@@ -293,8 +297,10 @@ def demo_hybrid():
     print("  向量全排序:", "  ".join(f"{cid}={s:.3f}" for cid, s in ranked))
     print(f"  最高分 {ranked[0][0]} 相似度 {ranked[0][1]:.3f}，但正确答案是 D2#c0（{scores['D2#c0']:.3f}）")
     print("  结论：nomic-embed-text 主要为英文训练，中文短句的所有块分数挤在 0.60~0.68，")
-    print("        同义词检索基本失效。生产环境中文知识库请换 bge-large-zh / text-embedding-v3，")
-    print("        或者像本例一样让 TF-IDF 那一路兜底——这就是混合检索的现实意义。")
+    print("        同义词检索基本失效。建议换 bge-m3（本地、中文强、ollama pull 即可），")
+    print("        云端方案才考虑 text-embedding-v3（那是付费 API，不能下载）。")
+    print("        换不起模型时让 TF-IDF 那一路兜底——这就是混合检索的现实意义。")
+    print("        切换：ollama pull bge-m3 && KB_EMBED_MODEL=bge-m3 python kb_lab.py")
 
 
 def demo_rerank():
@@ -407,7 +413,9 @@ def demo_harness_memory():
 
 def main():
     section("阶段 11 · 知识库工程：从检索算法到语义记忆")
-    print("模型:", CHAT_MODEL, "/", EMBED_MODEL)
+    print("聊天模型:", CHAT_MODEL)
+    print("向量模型:", EMBED_MODEL,
+          "（可用 KB_EMBED_MODEL 环境变量切换）")
     print("今天的主线：切块 → 混合检索 → 重排序 → 幻觉边界 → 接入 Harness")
     demo_chunking()
     demo_hybrid()

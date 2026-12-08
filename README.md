@@ -112,7 +112,8 @@ ai_study/
 │   ├── hr_mcp_http_client.py
 │   ├── skill_lab.py
 │   ├── harness_lab.py
-│   └── kb_lab.py
+│   ├── kb_lab.py                  # 阶段 11：知识库工程（KB_EMBED_MODEL 可切换向量模型）
+│   └── embed_benchmark.py         # 中文 embedding 模型横向实测
 ├── skills/                # Skill 技能包示例（SKILL.md 标准）
 │   ├── hr-data-entry/     # 含 references/ 按需资源
 │   └── meeting-notes/
@@ -152,7 +153,12 @@ python rag_lab.py
 python idf_ablation.py
 python semantic_rag.py
 python agent_lab.py
-python kb_lab.py              # 阶段 11：知识库工程（需 qwen2.5 + nomic-embed-text）
+python kb_lab.py              # 阶段 11：知识库工程（需 qwen2.5 + embedding 模型）
+python embed_benchmark.py     # 中文 embedding 模型横向对比
+
+# 中文知识库建议换 bge-m3（维度 1024，需全量重建索引）
+ollama pull bge-m3
+KB_EMBED_MODEL=bge-m3 python kb_lab.py
 ```
 
 > 所有代码仅用 Python 标准库 + Ollama HTTP API，无需安装第三方依赖（语义检索阶段需先 `ollama pull nomic-embed-text`）。
