@@ -258,7 +258,8 @@ def demo_chunking():
     hit_ids = kb_split.tfidf_search(q, 2)
     hit_text = kb_split.context(hit_ids)
 
-    print(f"原始文档 {len(LONG_DOC['text'])} 字，切成 {len(kb_split.chunks)} 块（size=140, overlap=30）")
+    print(f"原始文档 {len(LONG_DOC['text'])} 字，切成 {len(kb_whole.chunks)} 块（size=10**6, overlap=0）第一块的大小为{len(kb_whole.chunks[0]['text'])}")
+    print(f"原始文档 {len(LONG_DOC['text'])} 字，切成 {len(kb_split.chunks)} 块（size=140, overlap=30）第一块的大小为{len(kb_split.chunks[0]['text'])}")
     print(f"问题：{q}")
     print(f"\n  -- 不切块：整篇 {len(LONG_DOC['text'])} 字都是上下文 --")
     print("     模型要读完 6 个章节，才能从中挑出『薪酬发放』那一句。")

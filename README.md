@@ -5,7 +5,7 @@
 
 这是一个边学边记的仓库，记录从零开始学习大语言模型的全过程。路线是**理论 + 实践配对推进**：每个概念都配一个能亲手跑的实验，先看现象、再讲原理。
 
-> 📌 **完整大纲与进度追踪**：[`LEARNING_PLAN.md`](LEARNING_PLAN.md) —— 131 个知识点按六条能力线科学拆分，含掌握标准、完成日期、每次学习的会话记录。当前进度 **81/131（62%）**。每次学完请更新该文件。
+> 📌 **完整大纲与进度追踪**：[`LEARNING_PLAN.md`](LEARNING_PLAN.md) —— 131 个知识点按六条能力线科学拆分，含掌握标准、完成日期、每次学习的会话记录。当前进度 **88/131（67%）**。每次学完请更新该文件。
 
 ---
 
@@ -23,7 +23,8 @@ flowchart LR
     M --> S[阶段 9<br/>Skill 技能包]
     S --> H10[阶段 10<br/>最小 Harness]
     H10 --> H11[阶段 11<br/>知识库工程]
-    H11 -.待继续.-> H12[阶段 12<br/>记忆系统]
+    H11 --> H12[阶段 12<br/>记忆系统]
+    H12 -.待继续.-> H13[阶段 13<br/>规划与多 Agent]
 
     style A fill:#e1f5ee,stroke:#0f6e56
     style B fill:#e6f1fb,stroke:#185fa5
@@ -32,7 +33,8 @@ flowchart LR
     style S fill:#faeeda,stroke:#ba7517
     style H10 fill:#e1f5ee,stroke:#0f6e56
     style H11 fill:#e1f5ee,stroke:#0f6e56
-    style H12 fill:#f1efe8,stroke:#888780,stroke-dasharray: 4 4
+    style H12 fill:#e1f5ee,stroke:#0f6e56
+    style H13 fill:#f1efe8,stroke:#888780,stroke-dasharray: 4 4
 ```
 
 两条主线交织推进：
@@ -73,7 +75,7 @@ flowchart TB
 | 9 | Skill 技能包（SKILL.md + 三层渐进式披露） | ✅ 完成 | [`skill_lab.py`](code/skill_lab.py) · [`skills/`](skills/) |
 | 10 | 最小可用 Harness（Skill + MCP 合体、终止判断、轨迹日志） | ✅ 完成 | [`harness_lab.py`](code/harness_lab.py) |
 | 11 | 知识库工程（切块、混合检索、RRF、精排、带毒防御、挂进 Harness） | ✅ 完成 | [`kb_lab.py`](code/kb_lab.py) |
-| 12 | 记忆系统（工作记忆 + 情景记忆） | ⏳ 待学 | — |
+| 12 | 记忆系统（四层模型、草稿板、上下文压缩、情景记忆+元数据过滤、遗忘、跨会话偏好） | ✅ 完成 | [`memory_lab.py`](code/memory_lab.py) |
 | 16x | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
 
 ---
@@ -96,7 +98,8 @@ ai_study/
 │   ├── 08-MCP实战-人事系统.md
 │   ├── 09-Skill技能包.md
 │   ├── 10-Harness最小可用.md
-│   └── 11-知识库工程.md
+│   ├── 11-知识库工程.md
+│   └── 12-记忆系统.md
 ├── code/                  # 全部可运行的实验代码
 │   ├── ollama_practice.py
 │   ├── prompt_lab.py
@@ -113,7 +116,8 @@ ai_study/
 │   ├── skill_lab.py
 │   ├── harness_lab.py
 │   ├── kb_lab.py                  # 阶段 11：知识库工程（KB_EMBED_MODEL 可切换向量模型）
-│   └── embed_benchmark.py         # 中文 embedding 模型横向实测
+│   ├── embed_benchmark.py         # 中文 embedding 模型横向实测
+│   └── memory_lab.py              # 阶段 12：记忆系统（草稿板/压缩/情景记忆/遗忘/跨会话）
 ├── skills/                # Skill 技能包示例（SKILL.md 标准）
 │   ├── hr-data-entry/     # 含 references/ 按需资源
 │   └── meeting-notes/
@@ -157,6 +161,7 @@ python semantic_rag.py
 python agent_lab.py
 python kb_lab.py              # 阶段 11：知识库工程（需 qwen2.5 + embedding 模型）
 python embed_benchmark.py     # 中文 embedding 模型横向对比
+python memory_lab.py          # 阶段 12：记忆系统（需 qwen2.5 + bge-m3）
 
 # 向量模型默认已是 bge-m3，直接跑即可；切回旧模型可复现历史反面案例
 KB_EMBED_MODEL=nomic-embed-text python kb_lab.py
@@ -175,3 +180,4 @@ KB_EMBED_MODEL=nomic-embed-text python kb_lab.py
 3. **Agent = LLM（决策）+ 工具（执行）+ 循环（反馈）**——模型负责决定调什么函数，代码负责执行，结果喂回去让它继续判断。
 4. **MCP = 工具的 USB-C 接口**——把写死在自己代码里的工具，变成运行时可发现、来自任意厂商的标准服务。一行的差别（直接调函数 → 发协议消息），隔开的是「私有脚本」和「开放生态」。
 5. **护栏必须是确定性代码**——检索到的文本是数据不是命令；提示词只能「请求」模型忽略注入，不能「保证」。真正有效的防御（权限、脱敏、来源白名单）都写在模型之外的代码层。
+6. **RAG 答「不知道」，记忆答「记不住」**——客观知识放共享知识库，个人经历按 user 隔离；重要事实要落盘，别只活在对话摘要里。多用户场景下，元数据过滤是隐私底线，不是优化项。
