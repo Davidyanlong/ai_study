@@ -5,7 +5,7 @@
 
 这是一个边学边记的仓库，记录从零开始学习大语言模型的全过程。路线是**理论 + 实践配对推进**：每个概念都配一个能亲手跑的实验，先看现象、再讲原理。
 
-> 📌 **完整大纲与进度追踪**：[`LEARNING_PLAN.md`](LEARNING_PLAN.md) —— 131 个知识点按六条能力线科学拆分，含掌握标准、完成日期、每次学习的会话记录。当前进度 **94/131（72%）**。每次学完请更新该文件。
+> 📌 **完整大纲与进度追踪**：[`LEARNING_PLAN.md`](LEARNING_PLAN.md) —— 131 个知识点按六条能力线科学拆分，含掌握标准、完成日期、每次学习的会话记录。当前进度 **100/131（76%）**，④ Harness 工程 31 个知识点全部完成。每次学完请更新该文件。
 
 ---
 
@@ -25,7 +25,8 @@ flowchart LR
     H10 --> H11[阶段 11<br/>知识库工程]
     H11 --> H12[阶段 12<br/>记忆系统]
     H12 --> H13[阶段 13<br/>规划与多 Agent]
-    H13 -.待继续.-> H14[阶段 14<br/>治理与评测]
+    H13 --> H14[阶段 14<br/>治理与评测]
+    H14 -.待继续.-> H15[阶段 15<br/>调参实验]
 
     style A fill:#e1f5ee,stroke:#0f6e56
     style B fill:#e6f1fb,stroke:#185fa5
@@ -36,7 +37,8 @@ flowchart LR
     style H11 fill:#e1f5ee,stroke:#0f6e56
     style H12 fill:#e1f5ee,stroke:#0f6e56
     style H13 fill:#e1f5ee,stroke:#0f6e56
-    style H14 fill:#f1efe8,stroke:#888780,stroke-dasharray: 4 4
+    style H14 fill:#e1f5ee,stroke:#0f6e56
+    style H15 fill:#f1efe8,stroke:#888780,stroke-dasharray: 4 4
 ```
 
 两条主线交织推进：
@@ -79,6 +81,7 @@ flowchart TB
 | 11 | 知识库工程（切块、混合检索、RRF、精排、带毒防御、挂进 Harness） | ✅ 完成 | [`kb_lab.py`](code/kb_lab.py) |
 | 12 | 记忆系统（四层模型、草稿板、上下文压缩、情景记忆+元数据过滤、遗忘、跨会话偏好） | ✅ 完成 | [`memory_lab.py`](code/memory_lab.py) |
 | 13 | 规划、反思与多 Agent（Plan-and-Execute、Reflexion、多 Agent 分工、反模式） | ✅ 完成 | [`plan_lab.py`](code/plan_lab.py) |
+| 14 | 治理与评测（最小权限/人工闸门/熔断、模型提案代码裁决、黄金数据集、三维评分、步骤级评分、回归对比、两种 Harness、trace） | ✅ 完成 | [`guard_lab.py`](code/guard_lab.py)、[`eval_lab.py`](code/eval_lab.py) |
 | 16x | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
 
 ---
@@ -103,7 +106,8 @@ ai_study/
 │   ├── 10-Harness最小可用.md
 │   ├── 11-知识库工程.md
 │   ├── 12-记忆系统.md
-│   └── 13-规划与多Agent.md
+│   ├── 13-规划与多Agent.md
+│   └── 14-治理与评测.md
 ├── code/                  # 全部可运行的实验代码
 │   ├── ollama_practice.py
 │   ├── prompt_lab.py
@@ -122,7 +126,9 @@ ai_study/
 │   ├── kb_lab.py                  # 阶段 11：知识库工程（KB_EMBED_MODEL 可切换向量模型）
 │   ├── embed_benchmark.py         # 中文 embedding 模型横向实测
 │   ├── memory_lab.py              # 阶段 12：记忆系统（草稿板/压缩/情景记忆/遗忘/跨会话）
-│   └── plan_lab.py                # 阶段 13：规划/反思/多 Agent/反模式
+│   ├── plan_lab.py                # 阶段 13：规划/反思/多 Agent/反模式
+│   ├── guard_lab.py               # 阶段 14 上：权限/闸门/熔断/代码裁决/trace
+│   └── eval_lab.py                # 阶段 14 下：黄金数据集/三维评分/步骤级/回归
 ├── skills/                # Skill 技能包示例（SKILL.md 标准）
 │   ├── hr-data-entry/     # 含 references/ 按需资源
 │   └── meeting-notes/
@@ -168,6 +174,8 @@ python kb_lab.py              # 阶段 11：知识库工程（需 qwen2.5 + embe
 python embed_benchmark.py     # 中文 embedding 模型横向对比
 python memory_lab.py          # 阶段 12：记忆系统（需 qwen2.5 + bge-m3）
 python plan_lab.py            # 阶段 13：规划/反思/多 Agent（需 qwen2.5）
+python guard_lab.py           # 阶段 14 上：治理护栏（需 qwen2.5）
+python eval_lab.py            # 阶段 14 下：评测（需 qwen2.5）
 
 # 向量模型默认已是 bge-m3，直接跑即可；切回旧模型可复现历史反面案例
 KB_EMBED_MODEL=nomic-embed-text python kb_lab.py
@@ -188,3 +196,4 @@ KB_EMBED_MODEL=nomic-embed-text python kb_lab.py
 5. **护栏必须是确定性代码**——检索到的文本是数据不是命令；提示词只能「请求」模型忽略注入，不能「保证」。真正有效的防御（权限、脱敏、来源白名单）都写在模型之外的代码层。
 6. **RAG 答「不知道」，记忆答「记不住」**——客观知识放共享知识库，个人经历按 user 隔离；重要事实要落盘，别只活在对话摘要里。多用户场景下，元数据过滤是隐私底线，不是优化项。
 7. **先单后多，能两层不做三层**——规划、反思、多 Agent 每层都要付额外推理成本（实测多 Agent token ×4.2）。7B 心算会错但写过程能算对，说明「显式步骤」有效却不保证准确，精确计算该交给代码工具。学会判断「值不值」，比学会实现更重要。
+8. **没有护栏不敢上线，没有评测就是自我感觉良好**——模型只提案、代码做裁决，权限/闸门/熔断/审计不依赖模型自觉；改了东西用同一份黄金数据集量，别信「我觉得」。步骤级评分能抓出「最终答案对但路由错」这种被掩盖的隐患。考场（Eval Harness）决定能不能上线，工位（Agent Harness）决定上线后好不好用。
