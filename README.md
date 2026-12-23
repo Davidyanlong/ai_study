@@ -26,7 +26,7 @@ flowchart LR
     H11 --> H12[阶段 12<br/>记忆系统]
     H12 --> H13[阶段 13<br/>规划与多 Agent]
     H13 --> H14[阶段 14<br/>治理与评测]
-    H14 -.待继续.-> H15[阶段 15<br/>调参实验]
+    H14 -.进行中.-> H15[阶段 15<br/>调参实验]
 
     style A fill:#e1f5ee,stroke:#0f6e56
     style B fill:#e6f1fb,stroke:#185fa5
@@ -82,6 +82,7 @@ flowchart TB
 | 12 | 记忆系统（四层模型、草稿板、上下文压缩、情景记忆+元数据过滤、遗忘、跨会话偏好） | ✅ 完成 | [`memory_lab.py`](code/memory_lab.py) |
 | 13 | 规划、反思与多 Agent（Plan-and-Execute、Reflexion、多 Agent 分工、反模式） | ✅ 完成 | [`plan_lab.py`](code/plan_lab.py) |
 | 14 | 治理与评测（最小权限/人工闸门/熔断、模型提案代码裁决、黄金数据集、三维评分、步骤级评分、回归对比、两种 Harness、trace） | ✅ 完成 | [`guard_lab.py`](code/guard_lab.py)、[`eval_lab.py`](code/eval_lab.py) |
+| 15 | 调参实验（softmax 与 temperature、top_p/top_k、seed、重复惩罚、提示词 vs 参数；含 Python 作用域/解包补强） | 🔄 进行中（讲义与代码已就位，实测待填） | [`tuning_lab.py`](code/tuning_lab.py) · [`python_scope_lab.py`](code/python_scope_lab.py) · [`python_dict_unpack_lab.py`](code/python_dict_unpack_lab.py) |
 | 16x | 视觉生成（ComfyUI） | ⏳ 待启动 | — |
 
 ---
@@ -107,7 +108,8 @@ ai_study/
 │   ├── 11-知识库工程.md
 │   ├── 12-记忆系统.md
 │   ├── 13-规划与多Agent.md
-│   └── 14-治理与评测.md
+│   ├── 14-治理与评测.md
+│   └── 15-调参实验.md
 ├── code/                  # 全部可运行的实验代码
 │   ├── ollama_practice.py
 │   ├── prompt_lab.py
@@ -128,7 +130,10 @@ ai_study/
 │   ├── memory_lab.py              # 阶段 12：记忆系统（草稿板/压缩/情景记忆/遗忘/跨会话）
 │   ├── plan_lab.py                # 阶段 13：规划/反思/多 Agent/反模式
 │   ├── guard_lab.py               # 阶段 14 上：权限/闸门/熔断/代码裁决/trace
-│   └── eval_lab.py                # 阶段 14 下：黄金数据集/三维评分/步骤级/回归
+│   ├── eval_lab.py                # 阶段 14 下：黄金数据集/三维评分/步骤级/回归
+│   ├── tuning_lab.py              # 阶段 15：推理参数对照（支持 .env 的 TUNING_MODEL / --model）
+│   ├── python_scope_lab.py        # Python 补强：global 与默认参数绑定时机
+│   └── python_dict_unpack_lab.py  # Python 补强：字典解包 ** 与浅拷贝
 ├── skills/                # Skill 技能包示例（SKILL.md 标准）
 │   ├── hr-data-entry/     # 含 references/ 按需资源
 │   └── meeting-notes/
