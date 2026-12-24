@@ -132,6 +132,7 @@ ai_study/
 │   ├── guard_lab.py               # 阶段 14 上：权限/闸门/熔断/代码裁决/trace
 │   ├── eval_lab.py                # 阶段 14 下：黄金数据集/三维评分/步骤级/回归
 │   ├── tuning_lab.py              # 阶段 15：推理参数对照（支持 .env 的 TUNING_MODEL / --model）
+│   ├── loss_lab.py                # 附：loss 交叉熵与梯度下降直觉（纯标准库）
 │   ├── python_scope_lab.py        # Python 补强：global 与默认参数绑定时机
 │   └── python_dict_unpack_lab.py  # Python 补强：字典解包 ** 与浅拷贝
 ├── skills/                # Skill 技能包示例（SKILL.md 标准）
